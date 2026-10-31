@@ -50,6 +50,29 @@ tasks.register('updateCheckerTest', JavaExec) {
 
 check.dependsOn updateCheckerTest
 
+if (project.hasProperty('runtimeTests')) {
+    sourceSets {
+        runtimeTest {
+            compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+            runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+        }
+    }
+    loom {
+        mods {
+            nomorepowder { sourceSet sourceSets.main }
+            nomorepowder_runtime_test { sourceSet sourceSets.runtimeTest }
+        }
+        runs {
+            runtimeTestServer {
+                server()
+                source sourceSets.runtimeTest
+                runDir 'build/runtime-test-server'
+                programArg '--nogui'
+            }
+        }
+    }
+}
+
 tasks.named('test', Test) {
     // Runtime tests use the standalone updateCheckerTest task without a test framework.
     failOnNoDiscoveredTests = false

@@ -5,7 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
-import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.SharedConstants;
 import net.fabricmc.loader.api.Version;
 import net.fabricmc.loader.api.VersionParsingException;
 import net.nomorepowder.NoMorePowder;
@@ -173,10 +173,7 @@ public final class ModrinthUpdateChecker {
     }
 
     private static String currentMinecraftVersion() {
-        return FabricLoader.getInstance()
-                .getModContainer("minecraft")
-                .map(container -> container.getMetadata().getVersion().getFriendlyString())
-                .orElse(null);
+        return SharedConstants.getCurrentVersion().id();
     }
 
     private static boolean isNewerVersion(String candidate, String current) {

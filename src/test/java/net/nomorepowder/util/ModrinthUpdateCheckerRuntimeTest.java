@@ -22,6 +22,7 @@ public final class ModrinthUpdateCheckerRuntimeTest {
     private static int passed;
 
     public static void main(String[] args) throws Exception {
+        testMinecraftRange();
         AtomicReference<Response> response = new AtomicReference<>(new Response(200, "[]"));
         CountDownLatch releaseSlowResponse = new CountDownLatch(1);
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -87,6 +88,17 @@ public final class ModrinthUpdateCheckerRuntimeTest {
                             + release("9.0.0", "26.4", "fabric") + "]",
                     Level.INFO, "New version available: 1.1.6");
             run(response, appender, endpoint, 0, "", Level.DEBUG, "Update check failed");
+            if (!ModrinthUpdateChecker.extractLatestVersion(
+                    "[" + release("1.2.1", "26.4-snapshot-6", "fabric") + "]", "26.4-snapshot-6")
+                    .equals(java.util.Optional.of("1.2.1"))) {
+                throw new AssertionError("Snapshot update must match the raw Minecraft ID");
+            }
+            passed++;
+            if (ModrinthUpdateChecker.extractLatestVersion(
+                    "[" + release("1.2.1", "26.4-alpha.6", "fabric") + "]", "26.4-snapshot-6").isPresent()) {
+                throw new AssertionError("Normalized loader IDs must not match Modrinth game IDs");
+            }
+            passed++;
         } finally {
             releaseSlowResponse.countDown();
             server.stop(0);
@@ -95,6 +107,29 @@ public final class ModrinthUpdateCheckerRuntimeTest {
             appender.stop();
         }
         System.out.println("Update checker runtime tests passed: " + passed);
+    }
+
+    private static void testMinecraftRange() throws Exception {
+        String range;
+        try (var reader = new java.io.InputStreamReader(
+                java.util.Objects.requireNonNull(ModrinthUpdateCheckerRuntimeTest.class.getResourceAsStream("/fabric.mod.json")),
+                StandardCharsets.UTF_8)) {
+            range = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject()
+                    .getAsJsonObject("depends").get("minecraft").getAsString();
+        }
+        var predicate = net.fabricmc.loader.api.metadata.version.VersionPredicate.parse(range);
+        for (String id : List.of("26.4-snapshot-6", "26.4-snapshot-7", "26.4-snapshot-10",
+                "26.4-pre-1", "26.4-rc-1", "26.4", "26.3", "26.4-snapshot-1", "26.4-snapshot-5",
+                "26.4.1-pre-1", "26.4.1", "26.5-snapshot-1", "26.5", "27.1")) {
+            String normalized = net.fabricmc.loader.impl.game.minecraft.McVersionLookup.normalizeVersion(id,
+                    net.fabricmc.loader.impl.game.minecraft.McVersionLookup.getRelease(id));
+            boolean expected = List.of("26.4-snapshot-6", "26.4-snapshot-7", "26.4-snapshot-10",
+                    "26.4-pre-1", "26.4-rc-1", "26.4").contains(id);
+            if (predicate.test(net.fabricmc.loader.api.Version.parse(normalized)) != expected) {
+                throw new AssertionError("Incorrect compatibility for " + id + " (" + normalized + ")");
+            }
+        }
+        System.out.println("Minecraft compatibility checks passed: 14");
     }
 
     private static void run(AtomicReference<Response> response, CapturingAppender appender, URI endpoint,
