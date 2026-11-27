@@ -9,7 +9,8 @@ import org.slf4j.LoggerFactory;
 public final class MaterialRuleRuntimeTest implements ModInitializer {
     @Override
     public void onInitialize() {
-        if (!"26.4-snapshot-6".equals(SharedConstants.getCurrentVersion().id())) {
+        String expectedVersion = System.getProperty("nomorepowder.test.minecraftVersion");
+        if (!SharedConstants.getCurrentVersion().id().equals(expectedVersion)) {
             throw new AssertionError("Unexpected raw Minecraft version ID");
         }
         if (!new BlockRule(Blocks.POWDER_SNOW.defaultBlockState()).tryApply(0, 100, 0).is(Blocks.SNOW_BLOCK)) {
