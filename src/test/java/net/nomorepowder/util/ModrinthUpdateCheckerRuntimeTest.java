@@ -120,16 +120,16 @@ public final class ModrinthUpdateCheckerRuntimeTest {
         var predicate = net.fabricmc.loader.api.metadata.version.VersionPredicate.parse(range);
         for (String id : List.of("26.4-snapshot-6", "26.4-snapshot-7", "26.4-snapshot-10",
                 "26.4-pre-1", "26.4-rc-1", "26.4", "26.3", "26.4-snapshot-1", "26.4-snapshot-5",
-                "26.4.1-pre-1", "26.4.1", "26.5-snapshot-1", "26.5", "27.1")) {
+                "26.4.1-pre-1", "26.4.1-rc-1", "26.4.1", "26.4.2", "26.5-snapshot-1", "26.5", "27.1")) {
             String normalized = net.fabricmc.loader.impl.game.minecraft.McVersionLookup.normalizeVersion(id,
                     net.fabricmc.loader.impl.game.minecraft.McVersionLookup.getRelease(id));
             boolean expected = List.of("26.4-snapshot-6", "26.4-snapshot-7", "26.4-snapshot-10",
-                    "26.4-pre-1", "26.4-rc-1", "26.4").contains(id);
+                    "26.4-pre-1", "26.4-rc-1", "26.4", "26.4.1-pre-1", "26.4.1-rc-1", "26.4.1").contains(id);
             if (predicate.test(net.fabricmc.loader.api.Version.parse(normalized)) != expected) {
                 throw new AssertionError("Incorrect compatibility for " + id + " (" + normalized + ")");
             }
         }
-        System.out.println("Minecraft compatibility checks passed: 14");
+        System.out.println("Minecraft compatibility checks passed: 16");
     }
 
     private static void run(AtomicReference<Response> response, CapturingAppender appender, URI endpoint,
